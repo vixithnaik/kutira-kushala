@@ -1,0 +1,28 @@
+# Local configuration — contains SDK path and SECRET API KEYS, never commit
+local.properties
+
+# Build outputs
+build/
+app/build/
+.gradle/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+
+# Google Services — contains Firebase project config (project-level, not secret,
+# but exclude if your project is private)
+# app/google-services.json   # uncomment to exclude
+
+# Keystore files — never commit signing keys
+*.jks
+*.keystore
+
+# Kotlin incremental compilation cache
+.kotlin/
+
+# OS files
+Thumbs.db

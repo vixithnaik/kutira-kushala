@@ -1,0 +1,56 @@
+======================================================
+FIRESTORE SECURITY RULES — paste into Firebase Console
+======================================================
+Go to: Firebase Console → Firestore → Rules tab
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users: only owner can read/write their own doc
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Businesses: any logged-in user can read; only owner can write
+    match /businesses/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid;
+
+      match /products/{productId} {
+        allow read: if request.auth != null;
+        allow write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Chat threads: only buyer or seller in the thread can access
+    match /chatThreads/{threadId} {
+      allow read, write: if request.auth != null && (
+        resource.data.buyerUid == request.auth.uid ||
+        resource.data.sellerUid == request.auth.uid
+      );
+      allow create: if request.auth != null;
+
+      match /messages/{msgId} {
+        allow read, write: if request.auth != null;
+      }
+    }
+  }
+}
+
+======================================================
+FIRESTORE INDEXES NEEDED
+======================================================
+Go to: Firebase Console → Firestore → Indexes → Create composite index
+
+Collection: chatThreads
+Fields: buyerUid (Ascending), updatedAt (Descending)
+
+Collection: chatThreads  
+Fields: sellerUid (Ascending), updatedAt (Descending)
+
+Collection: chatThreads/{threadId}/messages
+Fields: sentAt (Ascending)
+
+(Firebase will also prompt you to create these automatically when you first
+run a query that needs them — just click the link in the Android Studio logcat.)

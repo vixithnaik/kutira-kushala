@@ -1,0 +1,3 @@
+-keep class com.kutirakushala.data.model.** { *; }
+-keepattributes Signature
+-keepattributes *Annotation*
